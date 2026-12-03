@@ -57,6 +57,11 @@
 "Atoms": "https://www.google.com/s2/favicons?domain=atoms.com&sz=128",
 "Austal USA": "https://www.google.com/s2/favicons?domain=austalusa.com&sz=128",
 "Avery Dennison": "https://www.google.com/s2/favicons?domain=averydennison.com&sz=128",
+"Axcelis Technologies": {
+"h": 57,
+"u": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/11/Axcelis_Technologies_logo.svg/250px-Axcelis_Technologies_logo.svg.png?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=thumbnail",
+"w": 250
+},
 "Axiom Space": "https://www.google.com/s2/favicons?domain=axiomspace.com&sz=128",
 "BAE Systems": "https://www.google.com/s2/favicons?domain=baesystems.com&sz=128",
 "BD": "https://www.google.com/s2/favicons?domain=bd.com&sz=128",
@@ -386,6 +391,7 @@
 "Lumentum": "https://www.google.com/s2/favicons?domain=lumentum.com&sz=128",
 "Lunar Energy": "https://www.google.com/s2/favicons?domain=lunarenergy.com&sz=128",
 "Lunar Outpost": "https://www.google.com/s2/favicons?domain=lunaroutpost.com&sz=128",
+"M&T Bank": "https://www.google.com/s2/favicons?domain=mtb.com&sz=128",
 "M.C. Dean": "https://avatars.githubusercontent.com/u/53947102?v=4&s=128",
 "MANN+HUMMEL": "https://www.google.com/s2/favicons?domain=mann-hummel-careers.com&sz=128",
 "MKS Instruments": "https://www.google.com/s2/favicons?domain=mks.com&sz=128",
