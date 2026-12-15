@@ -7,6 +7,11 @@
 "AEVEX": "https://www.google.com/s2/favicons?domain=aevex.com&sz=128",
 "AGCO": "https://www.agco.com/images/2018/05/fav-1.png",
 "ALFA LAVAL": "https://www.google.com/s2/favicons?domain=alfalaval.com&sz=128",
+"AMETEK": {
+"h": 46,
+"u": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f3/Ametek-Logo.svg/250px-Ametek-Logo.svg.png?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=thumbnail",
+"w": 250
+},
 "APM Terminals": "https://www.google.com/s2/favicons?domain=apmterminals.com&sz=128",
 "ASML": "https://www.google.com/s2/favicons?domain=asml.com&sz=128",
 "ATOMS Careers page": "https://www.google.com/s2/favicons?domain=cssmerge.com&sz=128",
@@ -131,6 +136,7 @@
 },
 "Castelion": "https://www.google.com/s2/favicons?domain=castelion.com&sz=128",
 "Caterpillar": "https://www.google.com/s2/favicons?domain=cat.com&sz=128",
+"Celestica": "https://www.google.com/s2/favicons?domain=celestica.com&sz=128",
 "Centific": "https://www.google.com/s2/favicons?domain=centific.com&sz=128",
 "Cerebras Systems": {
 "h": 111,
