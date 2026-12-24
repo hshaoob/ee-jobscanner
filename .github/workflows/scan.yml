@@ -44,7 +44,9 @@ jobs:
           git diff --cached --quiet || { git commit -qm "scan state"; git pull -q --rebase && git push -q; }
   next:
     needs: scan
-    if: always() && needs.scan.result != 'cancelled' && (needs.scan.result == 'success' || github.triggering_actor == 'github-actions[bot]')   # a backup run chains only if it scanned
+    # a chained run starts the next one even if its scan failed or timed out (a job timeout shows as "cancelled", but only
+    # cancelling the whole run makes cancelled() true); a backup run chains only if it scanned, else it stepped aside
+    if: ${{ !cancelled() && (needs.scan.result == 'success' || github.triggering_actor == 'github-actions[bot]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 70
     steps:

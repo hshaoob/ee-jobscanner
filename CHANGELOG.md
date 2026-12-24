@@ -1,5 +1,13 @@
 # Patch notes
 
+## 2026-12-24
+
+**Hourly runs no longer stall.** Scans had grown to ~32 minutes (6,145 boards, and dozens of career sites that time out and get retried), so about every other run hit GitHub's 45-minute limit. A killed run saved nothing and didn't start the next one, so the chain stopped until the backup timer restarted it, often hours later: only ~7 of 24 hourly scans a day actually ran.
+
+- **Time budget.** Discovery and board polling get 25 minutes. Boards not reached by then wait for the next hour (your `companies.txt` boards go first; the rest are shuffled so every board gets its turn). `last_run.txt` says how many boards ran out of time.
+- **The chain keeps going.** A run that fails or times out still starts the next one.
+- **Quiet boards are dropped.** A board with no US EE match in 60 days stops being polled (tracked in `board_hits.json`, seeded from `seen.json`). Boards in `companies.txt`, the built-ins, and any company with an open role on Simplify are never dropped, so a dropped company comes back as soon as it posts again. This cut the board list from 6,145 to about 2,400.
+
 ## 2026-10-01
 
 **No more old roles.** Every alert role must have a real post date from the company (or Simplify) within the last 14 days. The "Older, strong fit" section is gone, and roles with no post date are no longer sent. Previously an undated role could be labelled "Just posted" just because the scanner hadn't seen it before, which let months-old postings through.

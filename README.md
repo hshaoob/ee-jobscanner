@@ -2,7 +2,7 @@
 
 [![scan](https://github.com/hshaoob/ee-jobscanner/actions/workflows/scan.yml/badge.svg)](https://github.com/hshaoob/ee-jobscanner/actions/workflows/scan.yml)
 
-**Stop refreshing career pages.** Every hour this tool checks 5,000+ company job boards for new electrical engineering internships and co-ops, scores each one against *your* resume, and emails you the best matches.
+**Stop refreshing career pages.** Every hour this tool checks thousands of company job boards for new electrical engineering internships and co-ops, scores each one against *your* resume, and emails you the best matches.
 
 It's free, it runs on GitHub's servers, and nothing has to stay open on your computer.
 
@@ -80,7 +80,7 @@ I'm **Hamzah Shaoob** ([@hshaoob](https://github.com/hshaoob)), an electrical en
 
 ```mermaid
 flowchart LR
-    A["⏰ Every hour"] --> B["Scan 5,000+ job boards"]
+    A["⏰ Every hour"] --> B["Scan thousands of job boards"]
     B --> C["Keep US EE internships<br/>and co-ops"]
     C --> D["Drop anything already sent,<br/>closed, or over 14 days old"]
     D --> E["Score against your resume"]

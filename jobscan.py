@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Hourly EE internship scanner. Polls company career sites / ATS APIs directly, emails new US matches."""
-import collections, datetime, html, json, os, re, smtplib, subprocess, sys, time, urllib.error, urllib.parse, urllib.request
+import collections, datetime, html, json, os, random, re, smtplib, subprocess, sys, time, urllib.error, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from email.mime.text import MIMEText
 from pathlib import Path
@@ -9,7 +9,11 @@ HERE = Path(__file__).parent
 SEEN, BOARDS, COMPANIES, UNSCANNABLE = HERE / "seen.json", HERE / "boards.json", HERE / "companies.txt", HERE / "unscannable.txt"
 NAMES = HERE / "names.json"  # board -> company display name
 QUEUE = HERE / "queue.json"  # matches waiting for the next batch of 30
+HITS = HERE / "board_hits.json"  # board -> last day it had a US EE match (a new board starts at the day it was added)
+STALE_DAYS = 60  # a board with no match this long stops being polled, unless built in, in companies.txt, or on Simplify with an open role
 POSTED = {}  # url -> when Simplify listed it (for roles we only see via Simplify)
+SCAN_BUDGET = 25 * 60  # seconds for discovery + polling boards; boards not reached wait for the next hour (the job is killed at 45 min)
+DEADLINE = float("inf")  # fetch() makes no new requests after this (set only while polling boards)
 TO = os.environ.get("JOBSCAN_TO")                      # where alerts go (kept out of the public repo)
 FROM = os.environ.get("JOBSCAN_FROM") or TO            # the sending Gmail account
 PACIFIC = __import__("zoneinfo").ZoneInfo("America/Los_Angeles")
@@ -128,21 +132,27 @@ def keep(title, loc):
 
 
 # ---------- fetching ----------
+class OutOfTime(Exception):
+    """Scan budget used up: this board waits for the next hour."""
+
+
 def fetch(url, data=None, headers=None, raw=False, timeout=30, tries=4):
     body = json.dumps(data).encode() if isinstance(data, (dict, list)) else data
     req = urllib.request.Request(url, body, {"Content-Type": "application/json", "User-Agent": UA,
                                              "Accept-Language": "en-US", **(headers or {})})
+    left = lambda: DEADLINE - time.time()
     for attempt in range(tries):  # retry rate limits / flaky servers; a 404 (dead board) fails fast
+        if left() <= 0: raise OutOfTime()
         try:
-            with urllib.request.urlopen(req, timeout=timeout) as r:
+            with urllib.request.urlopen(req, timeout=min(timeout, max(left(), 1))) as r:
                 s = r.read().decode("utf-8", "ignore")
             return s if raw else json.loads(s)
         except urllib.error.HTTPError as e:
             if e.code not in (429, 500, 502, 503, 504) or attempt == tries - 1: raise
-            time.sleep(min(int(e.headers.get("Retry-After") or 0) or 5 * 2 ** attempt, 60))
+            time.sleep(max(0, min(int(e.headers.get("Retry-After") or 0) or 5 * 2 ** attempt, 60, left())))
         except (urllib.error.URLError, TimeoutError):
             if attempt == tries - 1: raise
-            time.sleep(5 * 2 ** attempt)
+            time.sleep(max(0, min(5 * 2 ** attempt, left())))
 
 
 QUERIES = ("intern", "co-op")
@@ -469,10 +479,32 @@ def gh_custom_domain(j):
     return None
 
 
+def board_key(b):
+    return "|".join(b).lower()
+
+
+def load_hits():
+    """board_hits.json; the first time, seeded from seen.json (every match ever sent or skipped since tracking began)."""
+    if HITS.exists(): return json.loads(HITS.read_text())
+    seen = json.loads(SEEN.read_text()) if SEEN.exists() else {}
+    hits = {}
+    for u, d in seen.items():
+        if b := detect(u): hits[board_key(b)] = max(hits.get(board_key(b), ""), d[:10])
+    # boards with no match since seen.json began: dated to its start. Custom career sites (jibe, sfrmk, ...) aren't, because
+    # their job links don't map back to the board, so seen.json can't vouch for them; they start fresh instead.
+    start = min(seen.values(), default=f"{datetime.date.today()}")[:10]
+    for b in json.loads(BOARDS.read_text()) if BOARDS.exists() else []:
+        if b[0] in ("wd", "gh", "ashby", "lever", "icims", "sr", "workable", "rippling", "oracle", "bamboo"):
+            hits.setdefault(board_key(b), start)
+    return hits
+
+
 def discover():
-    """Boards to poll = saved boards ∪ companies.txt ∪ boards harvested from public listings. Only grows."""
+    """Boards to poll = saved boards ∪ companies.txt ∪ boards harvested from public listings, minus boards with no match in
+    STALE_DAYS (a dropped board comes back when Simplify lists an open role there). -> (boards, fallback roles, hits)"""
     boards = set(map(tuple, json.loads(BOARDS.read_text()))) if BOARDS.exists() else set()
     boards |= BUILTIN
+    pinned = {board_key(b) for b in BUILTIN}  # never dropped
     names = json.loads(NAMES.read_text()) if NAMES.exists() else {}
     names.update({"|".join(b): n for b, n in ((("apple",), "Apple"), (("google",), "Google"), (("amazon",), "Amazon"),
                                               (MSFT, "Microsoft"), (TIKTOK, "TikTok"), (BYTEDANCE, "ByteDance"))})
@@ -480,7 +512,7 @@ def discover():
         for raw in COMPANIES.read_text().splitlines():
             line, _, comment = raw.partition("#")
             if (line := line.strip()) and (b := detect(line)):
-                boards.add(b)
+                boards.add(b); pinned.add(board_key(b))
                 if comment.strip(): names["|".join(b)] = comment.strip()
             elif line: print("companies.txt: can't poll", line, file=sys.stderr)
     fallback, blind = [], collections.defaultdict(list)
@@ -490,6 +522,7 @@ def discover():
         for j in listings:
             if b := detect(j.get("url", "")) or gh_custom_domain(j):
                 boards.add(b)
+                if j.get("active"): pinned.add(board_key(b))
                 names.setdefault("|".join(b), j["company_name"])
             elif j.get("active"):  # site we can't poll (Tesla, Meta, ...): use the listing itself, with Simplify's post time
                 POSTED[j["url"]] = datetime.datetime.fromtimestamp(j["date_posted"], datetime.timezone.utc)
@@ -502,9 +535,16 @@ def discover():
             f"{len(t):8} | {datetime.datetime.fromtimestamp(max(t)):%b %d %I:%M %p}        | {c}\n"
             for c, t in sorted(blind.items(), key=lambda kv: -len(kv[1]))))
     boards = set({tuple(x.lower() for x in b): b for b in sorted(boards)}.values())  # "External" == "external"
+    hits, today = load_hits(), f"{datetime.date.today()}"
+    for b in boards: hits.setdefault(board_key(b), today)  # a new board gets STALE_DAYS to show a match
+    cutoff = f"{datetime.date.today() - datetime.timedelta(STALE_DAYS)}"
+    stale = {b for b in boards if board_key(b) not in pinned and hits[board_key(b)] < cutoff}
+    if stale: print(f"{len(stale)} boards with no match in {STALE_DAYS} days dropped", file=sys.stderr)
+    boards -= stale
+    HITS.write_text(json.dumps(hits, indent=0, sort_keys=True))  # saved with boards.json, so dropped boards keep their date
     BOARDS.write_text(json.dumps(sorted(boards), indent=0))
     NAMES.write_text(json.dumps(names, indent=0, sort_keys=True))
-    return boards, fallback
+    return boards, fallback, hits
 
 
 def scan(b):
@@ -902,20 +942,29 @@ def deliver(subject, body):
 
 
 def main(dry=False):
-    boards, jobs = discover()
+    global DEADLINE
+    DEADLINE = time.time() + SCAN_BUDGET
+    boards, jobs, hits = discover()
     jobs = [j for j in jobs if keep(j[2], j[3])]
     low = lambda b: tuple(x.lower() for x in b)
     priority = {low(b) for b in BUILTIN} | {low(b) for l in (COMPANIES.read_text().splitlines() if COMPANIES.exists() else []) if (b := detect(l.split("#")[0].strip()))}
-    failed, names = [], json.loads(NAMES.read_text())
+    # priority boards first; the rest in random order, so boards the budget cuts off this hour are likely reached next hour
+    boards = sorted(boards, key=lambda b: (low(b) not in priority, random.random()))
+    failed, skipped, names = [], 0, json.loads(NAMES.read_text())
     with ThreadPoolExecutor(64) as ex:
         for b, res in zip(boards, ex.map(scan, boards)):
+            if isinstance(res, OutOfTime): skipped += 1; continue
             if isinstance(res, Exception):
                 if low(b) in priority: failed.append(f"{b[1]}: {res!r:.80}")
                 continue
             name = pretty(names.get("|".join(b)) or (b[1] if len(b) > 1 else b[0]))
-            jobs += [(u, name, t, l) for u, c, t, l in res if keep(t, l)]
+            kept = [(u, name, t, l) for u, c, t, l in res if keep(t, l)]
+            if kept: hits[board_key(b)] = f"{datetime.date.today()}"
+            jobs += kept
+    DEADLINE = float("inf")  # posting checks and the email have their own short timeouts
     jobs = list({j[0]: j for j in jobs}.values())
     for f in failed: print("PRIORITY BOARD FAILED", f, file=sys.stderr)
+    if skipped: print(f"out of time: {skipped} of {len(boards)} boards wait for the next hour", file=sys.stderr)
     if dry:
         for u, c, t, l in sorted(jobs, key=lambda j: tier(j[3])):
             print(["★★", "★ ", "  "][tier(l)] + f" {c} | {t} | {l}\n    {u}")
@@ -934,7 +983,9 @@ def main(dry=False):
     SEEN.write_text(json.dumps(seen | {u: now.isoformat(timespec="minutes") for u in handled}, indent=0))
     queue = {j[0]: queue.get(j[0], now.isoformat(timespec="minutes")) for j in new if j[0] not in handled}
     QUEUE.write_text(json.dumps(queue, indent=0))
-    (HERE / "last_run.txt").write_text(f"{now.isoformat(timespec='minutes')} {len(jobs)} matches, {len(queue)} queued\n")  # keeps the repo active
+    HITS.write_text(json.dumps(hits, indent=0, sort_keys=True))
+    (HERE / "last_run.txt").write_text(f"{now.isoformat(timespec='minutes')} {len(jobs)} matches, {len(queue)} queued"
+                                       + (f", {skipped} boards out of time" if skipped else "") + "\n")  # keeps the repo active
     if len(failed) > len(priority) // 4 or not jobs:  # make the run fail loudly (GitHub emails you) instead of quietly missing roles
         sys.exit(f"{len(failed)} of {len(priority)} priority boards failed; {len(jobs)} matches")
 
@@ -1009,6 +1060,11 @@ if __name__ == "__main__":
         assert detect("https://careers.qorvo.com/job/Richardson-X-TX-75081/1374272000/?ats=successfactors") == ("sfrmk", "careers.qorvo.com")
         assert detect("https://www.tesla.com/careers/search/job/x-269198") is None
         assert detect("https://careers.gulfstream.com?happydance") == ("hd", "careers.gulfstream.com")
+        DEADLINE = time.time() - 1  # out of time: fetch makes no request at all
+        try: fetch("https://example.com"); assert False, "fetch ignored the deadline"
+        except OutOfTime: pass
+        DEADLINE = float("inf")
+        assert board_key(("wd", "Intel.wd1.myworkdayjobs.com", "intel", "External")) == "wd|intel.wd1.myworkdayjobs.com|intel|external"
         print("ok")
     elif sys.argv[1:2] == ["preview"]:  # build the alert for one company's current roles -> last_email.html (no send)
         b = detect(sys.argv[2]); now = datetime.datetime.now(datetime.timezone.utc)
