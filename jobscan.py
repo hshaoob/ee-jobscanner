@@ -985,7 +985,8 @@ def main(dry=False):
     QUEUE.write_text(json.dumps(queue, indent=0))
     HITS.write_text(json.dumps(hits, indent=0, sort_keys=True))
     (HERE / "last_run.txt").write_text(f"{now.isoformat(timespec='minutes')} {len(jobs)} matches, {len(queue)} queued"
-                                       + (f", {skipped} boards out of time" if skipped else "") + "\n")  # keeps the repo active
+                                       + (f", {skipped} boards out of time" if skipped else "") + "\n"  # keeps the repo active
+                                       + "".join(f"PRIORITY BOARD FAILED {f}\n" for f in failed))  # why, readable without the run log
     if len(failed) > len(priority) // 4 or not jobs:  # make the run fail loudly (GitHub emails you) instead of quietly missing roles
         sys.exit(f"{len(failed)} of {len(priority)} priority boards failed; {len(jobs)} matches")
 
