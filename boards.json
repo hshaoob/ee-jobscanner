@@ -4828,6 +4828,11 @@
 ],
 [
 "oracle",
+"ecqf.fa.em2.oraclecloud.com",
+"IpsosCareers"
+],
+[
+"oracle",
 "edbz.fa.us2.oraclecloud.com",
 "CX"
 ],
@@ -5125,6 +5130,11 @@
 "oracle",
 "fa-eygo-saasfaprod1.fa.ocs.oraclecloud.com",
 "CX_2001"
+],
+[
+"oracle",
+"fda.fa.us1.oraclecloud.com",
+"CX_1"
 ],
 [
 "oracle",
@@ -7603,6 +7613,12 @@
 "copart.wd12.myworkdayjobs.com",
 "copart",
 "copart"
+],
+[
+"wd",
+"cornerstonenetwork.wd107.myworkdayjobs.com",
+"cornerstonenetwork",
+"cornerstone"
 ],
 [
 "wd",
