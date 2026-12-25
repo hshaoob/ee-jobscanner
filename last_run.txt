@@ -1,29 +1,30 @@
-2026-12-25T22:26+00:00 1403 matches, 0 queued
-PRIORITY BOARD FAILED careers-gdms.icims.com: URLError(gaierror(-2, 'Name or service not known'))
-PRIORITY BOARD FAILED careers-jobyaviation.icims.com: URLError(gaierror(-2, 'Name or service not known'))
-PRIORITY BOARD FAILED blueorigin.wd5.myworkdayjobs.com: <HTTPError 429: 'Too Many Requests'>
-PRIORITY BOARD FAILED latticesemi.wd5.myworkdayjobs.com: <HTTPError 429: 'Too Many Requests'>
-PRIORITY BOARD FAILED sec.wd3.myworkdayjobs.com: <HTTPError 429: 'Too Many Requests'>
-PRIORITY BOARD FAILED nxp.wd3.myworkdayjobs.com: <HTTPError 422: 'Unprocessable Entity'>
-PRIORITY BOARD FAILED jobs.keysight.com: <HTTPError 403: 'Forbidden'>
-PRIORITY BOARD FAILED careers.viasat.com: URLError(TimeoutError('timed out'))
-PRIORITY BOARD FAILED rosendin.wd1.myworkdayjobs.com: <HTTPError 429: 'Too Many Requests'>
-PRIORITY BOARD FAILED careers.rtx.com/global/en: <HTTPError 403: 'Forbidden'>
-PRIORITY BOARD FAILED generalmotors.wd5.myworkdayjobs.com: <HTTPError 429: 'Too Many Requests'>
-PRIORITY BOARD FAILED intel.wd1.myworkdayjobs.com: <HTTPError 429: 'Too Many Requests'>
-PRIORITY BOARD FAILED careers.rivian.com: <HTTPError 403: 'Forbidden'>
-PRIORITY BOARD FAILED jobs.bmwgroup.com: KeyError('jobSearchResult')
-PRIORITY BOARD FAILED dexcom.wd1.myworkdayjobs.com: <HTTPError 429: 'Too Many Requests'>
+2026-12-25T23:26+00:00 1357 matches, 0 queued, 12 boards out of time
+PRIORITY BOARD FAILED boeing.wd1.myworkdayjobs.com: <HTTPError 429: 'Too Many Requests'>
 PRIORITY BOARD FAILED carrier.wd5.myworkdayjobs.com: <HTTPError 429: 'Too Many Requests'>
-PRIORITY BOARD FAILED insulet.wd5.myworkdayjobs.com: <HTTPError 429: 'Too Many Requests'>
+PRIORITY BOARD FAILED jobs.bmwgroup.com: KeyError('jobSearchResult')
+PRIORITY BOARD FAILED careers.viasat.com: URLError(TimeoutError('timed out'))
+PRIORITY BOARD FAILED dexcom.wd1.myworkdayjobs.com: <HTTPError 429: 'Too Many Requests'>
+PRIORITY BOARD FAILED jobs.keysight.com: <HTTPError 403: 'Forbidden'>
+PRIORITY BOARD FAILED intel.wd1.myworkdayjobs.com: <HTTPError 429: 'Too Many Requests'>
+PRIORITY BOARD FAILED careers.garmin.com: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
+PRIORITY BOARD FAILED sec.wd3.myworkdayjobs.com: <HTTPError 429: 'Too Many Requests'>
 PRIORITY BOARD FAILED bdx.wd1.myworkdayjobs.com: <HTTPError 429: 'Too Many Requests'>
-PRIORITY BOARD FAILED marvell.wd1.myworkdayjobs.com: <HTTPError 429: 'Too Many Requests'>
+PRIORITY BOARD FAILED latticesemi.wd5.myworkdayjobs.com: <HTTPError 429: 'Too Many Requests'>
 PRIORITY BOARD FAILED micron.wd1.myworkdayjobs.com: <HTTPError 429: 'Too Many Requests'>
-PRIORITY BOARD FAILED careers.se.com: TimeoutError('The read operation timed out')
-PRIORITY BOARD FAILED analogdevices.wd1.myworkdayjobs.com: <HTTPError 429: 'Too Many Requests'>
+PRIORITY BOARD FAILED nxp.wd3.myworkdayjobs.com: <HTTPError 429: 'Too Many Requests'>
 PRIORITY BOARD FAILED careers.skyworksinc.com: KeyError('jobSearchResult')
 PRIORITY BOARD FAILED nvidia.wd5.myworkdayjobs.com: <HTTPError 429: 'Too Many Requests'>
-PRIORITY BOARD FAILED boeing.wd1.myworkdayjobs.com: <HTTPError 429: 'Too Many Requests'>
-PRIORITY BOARD FAILED careers.garmin.com: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
 PRIORITY BOARD FAILED careers.amd.com: URLError(TimeoutError('timed out'))
+PRIORITY BOARD FAILED careers.rtx.com/global/en: <HTTPError 403: 'Forbidden'>
+PRIORITY BOARD FAILED careers.rivian.com: <HTTPError 403: 'Forbidden'>
+PRIORITY BOARD FAILED careers-gdms.icims.com: URLError(gaierror(-2, 'Name or service not known'))
+PRIORITY BOARD FAILED careers.se.com: TimeoutError('The read operation timed out')
+PRIORITY BOARD FAILED insulet.wd5.myworkdayjobs.com: <HTTPError 429: 'Too Many Requests'>
+PRIORITY BOARD FAILED analogdevices.wd1.myworkdayjobs.com: <HTTPError 429: 'Too Many Requests'>
+PRIORITY BOARD FAILED marvell.wd1.myworkdayjobs.com: <HTTPError 429: 'Too Many Requests'>
+PRIORITY BOARD FAILED generalmotors.wd5.myworkdayjobs.com: <HTTPError 429: 'Too Many Requests'>
+PRIORITY BOARD FAILED careers-jobyaviation.icims.com: URLError(gaierror(-2, 'Name or service not known'))
+PRIORITY BOARD FAILED rosendin.wd1.myworkdayjobs.com: <HTTPError 429: 'Too Many Requests'>
+PRIORITY BOARD FAILED blueorigin.wd5.myworkdayjobs.com: <HTTPError 429: 'Too Many Requests'>
+PRIORITY BOARD FAILED apply.careers.microsoft.com: <HTTPError 429: 'Too Many Requests'>
 PRIORITY BOARD FAILED ngc.wd1.myworkdayjobs.com: <HTTPError 429: 'Too Many Requests'>
